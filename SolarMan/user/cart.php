@@ -439,15 +439,17 @@ foreach ($cartItems as $item) {
 
         body {
             margin: 0;
-            padding: 25px;
+            padding: 30px 30px 140px;
             font-family: Arial, sans-serif;
             background: #f3f6f4;
             color: #24352c;
         }
 
         .container {
-            max-width: 1150px;
+            max-width: 1500px;
             margin: auto;
+            min-height: calc(100vh + 120px);
+            padding-bottom: 160px;
         }
 
         .topbar {
@@ -630,7 +632,7 @@ foreach ($cartItems as $item) {
 
         .cart-layout {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) 310px;
+            grid-template-columns: minmax(0, 1fr) 420px;
             gap: 22px;
             align-items: start;
         }
@@ -748,10 +750,13 @@ foreach ($cartItems as $item) {
         .summary {
             background: white;
             border-radius: 12px;
-            padding: 22px;
+            padding: 28px;
+            font-size: 16px;
             box-shadow: 0 3px 12px #0000000d;
-            position: sticky;
-            top: 20px;
+            position: static;
+            align-self: start;
+            /* extra room so the floating assistant never covers Clear Cart */
+            margin-bottom: 120px;
         }
 
         .summary h2 {
@@ -779,16 +784,16 @@ foreach ($cartItems as $item) {
         .clear-btn {
             display: block;
             width: 100%;
-            padding: 13px;
+            padding: 16px;
             text-align: center;
             text-decoration: none;
             border: none;
-            border-radius: 7px;
+            border-radius: 9px;
             color: white;
             font-weight: bold;
-            margin-top: 12px;
+            margin-top: 14px;
             cursor: pointer;
-            font-size: 14px;
+            font-size: 16px;
         }
 
         .checkout-btn {
@@ -801,6 +806,7 @@ foreach ($cartItems as $item) {
 
         .continue-btn {
             background: #176b43;
+            color: #ffffff !important;
         }
 
         .continue-btn:hover {
@@ -819,6 +825,55 @@ foreach ($cartItems as $item) {
             background: #94a3b8;
             cursor: not-allowed;
         }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 100000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(10, 30, 20, .55);
+        }
+
+        .modal-backdrop[hidden] {
+            display: none;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 420px;
+            padding: 28px;
+            border-radius: 14px;
+            background: #fff;
+            text-align: center;
+            box-shadow: 0 20px 50px #00000040;
+        }
+
+        .modal-box p {
+            margin: 0 0 22px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 13px;
+            border: 0;
+            border-radius: 9px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .modal-cancel { background: #e9efeb; color: #24352c; }
+        .modal-confirm { background: #b42318; color: #fff; }
 
         .stock-warning {
             color: #a40000 !important;
@@ -871,12 +926,14 @@ foreach ($cartItems as $item) {
 
             .summary {
                 position: static;
+                max-height: none;
+                overflow: visible;
             }
         }
 
         @media (max-width: 600px) {
             body {
-                padding: 15px;
+                padding: 15px 15px 120px;
             }
 
             .topbar {
@@ -1228,7 +1285,7 @@ foreach ($cartItems as $item) {
                 <form
                     method="POST"
                     action="<?= e($cartUrl) ?>"
-                    onsubmit="return confirm(cartConfirmClear);"
+                    id="clearCartForm"
                 >
 
                     <input
@@ -1310,6 +1367,52 @@ const cartConfirmClear = <?= json_encode(
 <!-- =====================================================
      FLOATING SOLARMAN CHATBOT
 ===================================================== -->
+
+<div class="modal-backdrop" id="clearModal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true">
+        <p id="clearModalText"></p>
+        <div class="modal-actions">
+            <button type="button" class="modal-cancel" id="clearCancel">
+                <?= e(cartText("cancel", "Cancel", "বাতিল")) ?>
+            </button>
+            <button type="button" class="modal-confirm" id="clearConfirm">
+                <?= e(cartText("clear_cart", "Clear Cart", "কার্ট খালি করুন")) ?>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const form = document.getElementById("clearCartForm");
+    const modal = document.getElementById("clearModal");
+
+    if (!form || !modal) {
+        return;
+    }
+
+    document.getElementById("clearModalText").textContent = cartConfirmClear;
+
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        modal.hidden = false;
+    });
+
+    document.getElementById("clearCancel").addEventListener("click", function () {
+        modal.hidden = true;
+    });
+
+    document.getElementById("clearConfirm").addEventListener("click", function () {
+        form.submit();
+    });
+
+    modal.addEventListener("click", function (event) {
+        if (event.target === modal) {
+            modal.hidden = true;
+        }
+    });
+})();
+</script>
 
 <?php require_once __DIR__ . "/../includes/chatbot.php"; ?>
 
