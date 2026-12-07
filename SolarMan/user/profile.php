@@ -1473,4 +1473,3 @@ function togglePassword(inputId, button) {
 
 </body>
 </html>
-
