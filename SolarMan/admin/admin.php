@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 // =========================================================
 // SolarMan Admin Dashboard
-// PHP 7.2.4 Compatible
 // =========================================================
 
 require_once __DIR__ . "/../includes/auth.php";
@@ -1341,4 +1340,3 @@ if ($adminInitialHour < 12) {
 
 </body>
 </html>
-
